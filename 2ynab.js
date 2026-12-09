@@ -30,7 +30,22 @@ if (errorMessages.length) {
   return 0;
 }
 
-const outFile = argv['out'] || argv['_'][2] || getOutFromInfile(inFile);
+// --format=ynab (default) | gm2 — Good Money import format v2 (stable ids, real-life + booking dates, balance, details)
+const format = argv['format'] || 'ynab';
+if (!['ynab', 'gm2'].includes(format)) {
+  console.error('Unknown --format. Use ynab or gm2.');
+  return 0;
+}
+
+const outFile = argv['out'] || argv['_'][2] || getOutFromInfile(inFile, format);
 
 const converter = new ConverterFactory(strategy);
-converter.convert(inFile, outFile);
+if (format === 'gm2') {
+  if (typeof converter.convertGm2 !== 'function') {
+    console.error(`--format=gm2 is not supported for ${strategy} yet (DkbGirokonto2026, HanseaticbankJson).`);
+    return 0;
+  }
+  converter.convertGm2(inFile, outFile);
+} else {
+  converter.convert(inFile, outFile);
+}

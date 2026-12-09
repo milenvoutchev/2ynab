@@ -75,5 +75,30 @@ Or explicitly:
 $ node 2ynab.js Kontoauszug-GenialCard-2026-04_1234567890.pdf HanseticbankPdf
 ```
 
+### Good Money format (`--format=gm2`)
+
+Besides the YNAB4 CSV (the default), DKB Girokonto (2026 export) and Hanseatic (JSON) can be converted to
+**Good Money import format v2**, which carries what the YNAB columns cannot:
+
+```
+node 2ynab.js --in 08-12-2026_Umsatzliste_Girokonto_DE88….csv --type=DkbGirokonto2026 --format=gm2
+node 2ynab.js --in Hanseatic-transactions-20261208.json --type=HanseaticbankJson --format=gm2
+```
+
+Output is `<name>-GM2.csv`: an optional `# key: value` preamble (`balance`, `balance_as_of`, `account_iban`, …)
+followed by `Date, Payee, Category, Memo, Outflow, Inflow, Booked Date, External ID, Status, Details`.
+
+- **`Date`** is the real-life date (DKB: parsed from "Debitkartenumsatz vom …" / "Wertp.Abrechn. …", else the
+  booking date; Hanseatic: `transactionDate`). **`Booked Date`** is the bank's booking date; DKB's value date is in `Details`.
+- **`External ID`** is derived from the bank's *raw* fields only (DKB: a fingerprint of the raw row plus an occurrence
+  counter; Hanseatic: `transactionId`, or a fingerprint for the id-less settlement rows), so changing how dates or memos
+  are rendered never changes it.
+- **Pending** rows are left out (DKB: `Vorgemerkt`; Hanseatic: `booked: false`). DKB's header balance includes them,
+  which the preamble says (`balance_includes_pending`, `omitted_pending_total`). The Hanseatic JSON has no balance.
+- The Hanseatic memo is `"<city> · <bank category>"` (plus a foreign amount), because the bank's `description` mostly
+  repeats the payee; the description is kept in `Details`.
+
+Spec and importer: the Good Money repo, `_docs/features/import-format-v2.md`. Other strategies still produce YNAB CSV only.
+
 ## Alternatives
 If you've made it here, chances are you might be interested in conversion tools for your bank or YNAB. So why don't you also check out this useful tool: https://github.com/bank2ynab/bank2ynab

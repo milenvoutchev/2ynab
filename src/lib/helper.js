@@ -1,8 +1,7 @@
-const getOutFromInfile = filename => {
+const getOutFromInfile = (filename, format = 'ynab') => {
   const basename = filename.slice(0, (filename.lastIndexOf('.') >>> 0));
-  const ext = filename.slice((filename.lastIndexOf('.') - 1 >>> 0) + 2);
 
-  return `${basename}-YNAB.csv`;
+  return `${basename}-${format === 'gm2' ? 'GM2' : 'YNAB'}.csv`;
 };
 
 const parseIntlNumber = (strToParse) => {
