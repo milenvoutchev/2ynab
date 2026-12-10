@@ -28,6 +28,22 @@ describe('gm2 helpers', () => {
       expect(gm2.cleanText(undefined)).toBe('');
       expect(gm2.cleanText(null)).toBe('');
     });
+
+    test('decodes the HTML entities some bank exports leave in names', () => {
+      expect(gm2.cleanText('A&amp;O HOTELS AND HOSTELS')).toBe('A&O HOTELS AND HOSTELS');
+      expect(gm2.cleanText('H&amp;M Berlin 1DE0720')).toBe('H&M Berlin 1DE0720');
+    });
+  });
+
+  describe('decodeEntities', () => {
+    test.each([
+      ['Tom &amp; Jerry', 'Tom & Jerry'],
+      ['&lt;b&gt; &quot;x&quot; &apos;y&apos;', '<b> "x" \'y\''],
+      ['caf&#233; &#x41;', 'café A'],
+      ['AT&T &unknown; &#0; &#99999999;', 'AT&T &unknown; &#0; &#99999999;'],
+    ])('%s', (input, expected) => {
+      expect(gm2.decodeEntities(input)).toBe(expected);
+    });
   });
 
   describe('toIsoDate', () => {

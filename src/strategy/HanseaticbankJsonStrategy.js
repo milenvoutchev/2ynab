@@ -111,7 +111,7 @@ class HanseaticbankJsonStrategy extends BaseStrategy {
 
     return [
       date,
-      HanseaticbankJsonStrategy.getPayee(transaction),
+      gm2.cleanText(HanseaticbankJsonStrategy.getPayee(transaction)),
       '',
       memo,
       transaction.amount < 0 ? Math.abs(transaction.amount) : '',

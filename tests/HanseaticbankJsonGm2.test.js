@@ -84,6 +84,12 @@ describe('HanseaticbankJsonStrategy.gm2Row', () => {
     expect(row[3]).toBe('OBI SAGT DANKE Berlin-Weddin');
   });
 
+  test('decodes HTML entities in the payee', () => {
+    const row = HanseaticbankJsonStrategy.gm2Row(transaction({ merchantName: 'A&amp;O HOTELS AND HOSTELS' }));
+
+    expect(row[1]).toBe('A&O HOTELS AND HOSTELS');
+  });
+
   test('uses only the city as memo when the merchant has no bank category', () => {
     const row = HanseaticbankJsonStrategy.gm2Row(transaction({ merchantData: { name: 'OBI' } }));
 

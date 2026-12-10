@@ -23,8 +23,21 @@ const DETAIL_KEYS = [
 const fingerprint = (parts, length = 16) =>
   crypto.createHash('sha1').update(parts.map(p => (p === undefined || p === null ? '' : String(p))).join('|')).digest('hex').slice(0, length);
 
-/** Collapse runs of whitespace and trim (banks pad names with spaces). */
-const cleanText = value => String(value === undefined || value === null ? '' : value).replace(/\s+/g, ' ').trim();
+const NAMED_ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
+
+/** Decode the HTML entities some bank JSON exports leave in names ("A&amp;O" → "A&O"). */
+const decodeEntities = text => String(text).replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (whole, body) => {
+  if (body[0] === '#') {
+    const code = body[1].toLowerCase() === 'x' ? parseInt(body.slice(2), 16) : parseInt(body.slice(1), 10);
+    return Number.isFinite(code) && code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : whole;
+  }
+  const named = NAMED_ENTITIES[body.toLowerCase()];
+
+  return named === undefined ? whole : named;
+});
+
+/** Decode entities, collapse runs of whitespace and trim (banks pad names with spaces). */
+const cleanText = value => decodeEntities(value === undefined || value === null ? '' : value).replace(/\s+/g, ' ').trim();
 
 /** "DD.MM.YYYY" or "DD.MM.YY" (or already ISO) → "YYYY-MM-DD"; null when unparseable. */
 const toIsoDate = value => {
@@ -98,6 +111,7 @@ module.exports = {
   DETAIL_KEYS,
   fingerprint,
   cleanText,
+  decodeEntities,
   toIsoDate,
   daysBetween,
   money,
